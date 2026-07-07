@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MemberRole {
+  owner
+  admin
+  member
+}
+
+enum MeetingStatus {
+  pending
+  transcribing
+  transcribed
+  summarized
+  embedding
+  ready
+  failed
+}
+
+enum ActionItemStatus {
+  open
+  done
+}
+
+enum ChatRole {
+  user
+  assistant
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  memberships  WorkspaceMember[]
+  meetings     Meeting[]         @relation("UploadedBy")
+  chatSessions ChatSession[]
+}
+
+model Workspace {
+  id         String            @id @default(cuid())
+  name       String
+  plan       String            @default("free")
+  createdAt  DateTime          @default(now())
+  members    WorkspaceMember[]
+  meetings   Meeting[]
+  chunks     TranscriptChunk[]
+  chatSessions ChatSession[]
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        MemberRole @default(member)
+  createdAt   DateTime   @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+}
+
+model Meeting {
+  id              String        @id @default(cuid())
+  workspaceId     String
+  uploadedById    String
+  title           String
+  audioPath       String
+  durationSeconds Int?
+  language        String        @default("en")
+  status          MeetingStatus @default(pending)
+  error           String?
+  createdAt       DateTime      @default(now())
+
+  workspace  Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploadedBy User                @relation("UploadedBy", fields: [uploadedById], references: [id])
+  transcript Transcript?
+  segments   TranscriptSegment[]
+  summary    MeetingSummary?
+  actionItems ActionItem[]
+  chunks     TranscriptChunk[]
+  chatSessions ChatSession[]
+
+  @@index([workspaceId])
+}
+
+model Transcript {
+  id        String @id @default(cuid())
+  meetingId String @unique
+  fullText  String
+  rawJson   Json
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+}
+
+model TranscriptSegment {
+  id           String @id @default(cuid())
+  meetingId    String
+  speakerLabel String
+  startMs      Int
+  endMs        Int
+  text         String
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId])
+}
+
+model MeetingSummary {
+  id        String @id @default(cuid())
+  meetingId String @unique
+  summary   String
+  keyPoints Json
+  decisions Json
+  model     String
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+}
+
+model ActionItem {
+  id        String            @id @default(cuid())
+  meetingId String
+  text      String
+  assignee  String?
+  dueDate   DateTime?
+  status    ActionItemStatus  @default(open)
+  createdAt DateTime          @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId])
+}
+
+model TranscriptChunk {
+  id          String                 @id @default(cuid())
+  meetingId   String
+  workspaceId String
+  chunkIndex  Int
+  text        String
+  startMs     Int
+  endMs       Int
+  embedding   Unsupported("vector(768)")?
+
+  meeting   Meeting   @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId])
+  @@index([workspaceId])
+}
+
+model ChatSession {
+  id          String   @id @default(cuid())
+  meetingId   String?
+  workspaceId String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  meeting  Meeting?      @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([workspaceId])
+  @@index([meetingId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      ChatRole
+  content   String
+  citations Json?
+  createdAt DateTime @default(now())
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
