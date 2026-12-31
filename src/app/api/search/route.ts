@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireWorkspaceOrResponse } from "@/lib/session";
+import { locateInChunk } from "@/lib/chunking";
 import { embedQuery } from "@/lib/gemini";
 
 /**
@@ -79,15 +80,18 @@ export async function POST(request: Request) {
   const results = [...byId.values()]
     .sort((a, b) => b.score - a.score)
     .slice(0, 10)
-    .map((r) => ({
-      chunkId: r.id,
-      meetingId: r.meetingId,
-      meetingTitle: r.meetingTitle,
-      snippet: r.text.replace(/\[[^\]]+\]\s*/g, "").slice(0, 260),
-      startMs: r.startMs,
-      score: Math.round(r.score * 100) / 100,
-      keyword: r.keyword,
-    }));
+    .map((r) => {
+      const moment = locateInChunk(r, query);
+      return {
+        chunkId: r.id,
+        meetingId: r.meetingId,
+        meetingTitle: r.meetingTitle,
+        snippet: moment.text.slice(0, 260),
+        startMs: moment.startMs,
+        score: Math.round(r.score * 100) / 100,
+        keyword: r.keyword,
+      };
+    });
 
   return NextResponse.json({ results });
 }

@@ -1,63 +1,7 @@
 import { db } from "@/lib/db";
-import { transcribeAudioFile, type DiarizedSegment } from "@/lib/assemblyai";
+import { transcribeAudioFile } from "@/lib/assemblyai";
+import { chunkSegments } from "@/lib/chunking";
 import { summarizeTranscript, embedTexts } from "@/lib/gemini";
-
-const TARGET_CHUNK_CHARS = 1800; // ~450 tokens
-const OVERLAP_CHARS = 200; // ~50 tokens
-
-type Chunk = {
-  text: string;
-  startMs: number;
-  endMs: number;
-};
-
-function chunkSegments(segments: DiarizedSegment[]): Chunk[] {
-  if (segments.length === 0) return [];
-
-  const chunks: Chunk[] = [];
-  let buffer: DiarizedSegment[] = [];
-  let bufferChars = 0;
-
-  const flush = () => {
-    if (buffer.length === 0) return;
-    const text = buffer
-      .map((s) => `[${s.speakerLabel} | ${formatTimestamp(s.startMs)}] ${s.text}`)
-      .join("\n");
-    chunks.push({
-      text,
-      startMs: buffer[0].startMs,
-      endMs: buffer[buffer.length - 1].endMs,
-    });
-  };
-
-  for (const segment of segments) {
-    buffer.push(segment);
-    bufferChars += segment.text.length;
-
-    if (bufferChars >= TARGET_CHUNK_CHARS) {
-      flush();
-      // keep the tail of the buffer (by char budget) as overlap for the next chunk
-      let overlapChars = 0;
-      const tail: DiarizedSegment[] = [];
-      for (let i = buffer.length - 1; i >= 0 && overlapChars < OVERLAP_CHARS; i--) {
-        tail.unshift(buffer[i]);
-        overlapChars += buffer[i].text.length;
-      }
-      buffer = tail;
-      bufferChars = overlapChars;
-    }
-  }
-  flush();
-
-  return chunks;
-}
-
-function formatTimestamp(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-}
 
 function toVectorLiteral(values: number[]): string {
   return `[${values.join(",")}]`;
