@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireWorkspaceOrResponse } from "@/lib/session";
+import { locateInChunk } from "@/lib/chunking";
 import { embedQuery, streamChatAnswer } from "@/lib/gemini";
 
 const bodySchema = z.object({
@@ -92,7 +93,7 @@ ${contextBlock}`;
 
   const citations = chunks.map((c) => ({
     chunkId: c.id,
-    startMs: c.startMs,
+    startMs: locateInChunk(c, question).startMs,
     endMs: c.endMs,
     similarity: c.similarity,
   }));
