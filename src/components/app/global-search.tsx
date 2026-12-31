@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AnswerText } from "@/components/app/answer-text";
 import { Card } from "@/components/ui/card";
 
 type SearchResult = {
@@ -217,7 +218,11 @@ export function GlobalSearch() {
                   m.role === "user" ? "bg-ink text-background" : "bg-white border border-border text-ink"
                 }`}
               >
-                {m.content || (m.role === "assistant" && busy ? "…" : "")}
+                {m.role === "assistant" && m.content ? (
+                <AnswerText text={m.content} />
+              ) : (
+                m.content || (busy ? "…" : "")
+              )}
               </div>
               {m.citations && m.citations.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">

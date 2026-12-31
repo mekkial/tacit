@@ -74,7 +74,8 @@ function keywords(text: string): string[] {
 /**
  * A chunk covers a minute or more of audio, so its start is a poor citation.
  * Returns the line in the chunk that shares the most words with the query, or
- * the start of the chunk when nothing matches.
+ * the start of the chunk when nothing matches. On a tie the shorter line wins:
+ * it is more likely to be about the query than a long turn that mentions it.
  */
 export function locateInChunk(
   chunk: { text: string; startMs: number },
@@ -92,7 +93,7 @@ export function locateInChunk(
   for (const line of lines) {
     const present = new Set(keywords(line.text));
     const score = wanted.filter((w) => present.has(w)).length;
-    if (score > bestScore) {
+    if (score > bestScore || (score > 0 && score === bestScore && line.text.length < best.text.length)) {
       best = line;
       bestScore = score;
     }

@@ -49,6 +49,14 @@ test("a citation points at the matching line, not the start of the chunk", () =>
   assert.equal(locateInChunk(meeting, "How long does mobile take to load?").startMs, 95_000);
 });
 
+test("on a tie the shorter, more focused line wins", () => {
+  const [chunk] = chunkSegments([
+    turn("Speaker A", 0, "Customers only see the price on the last step, and they should see it before they pick a time."),
+    turn("Speaker B", 28_000, "The second thing is reminders."),
+  ]);
+  assert.equal(locateInChunk(chunk, "How will we remind customers?").startMs, 28_000);
+});
+
 test("falls back to the start of the chunk when no words match", () => {
   assert.equal(locateInChunk(meeting, "What about hiring?").startMs, 0);
   assert.equal(locateInChunk(meeting, "???").startMs, 0);

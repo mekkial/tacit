@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnswerText } from "@/components/app/answer-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -101,7 +102,11 @@ export function ChatPanel({
                 m.role === "user" ? "bg-brand text-white" : "bg-surface text-ink"
               }`}
             >
-              {m.content || (m.role === "assistant" && busy ? "…" : "")}
+              {m.role === "assistant" && m.content ? (
+                <AnswerText text={m.content} />
+              ) : (
+                m.content || (busy ? "…" : "")
+              )}
             </div>
             {m.citations && m.citations.length > 0 && (
               <div className="mt-1.5 flex flex-wrap gap-1.5">
