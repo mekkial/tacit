@@ -3,9 +3,9 @@
 Decisions made in meetings get lost in long recordings. Tacit turns each recording into a transcript, a summary and a task list.
 Then you can **ask a question across every meeting** and open the source recording to check the answer.
 
-[![Tacit demo: upload a recording, get a summary and tasks, ask a question and open the source](docs/tacit-demo.gif)](docs/tacit-film.mp4)
+![Tacit demo: upload a recording, get a summary and tasks, ask a question and open the source](docs/tacit-demo.gif)
 
-**▶ [Watch the full film, with sound](docs/tacit-film.mp4)** (81 seconds)
+**▶ [Download the full film, with sound](docs/tacit-film.mp4?raw=true)** (81 seconds, 9 MB)
 
 *Recorded from the running app with computer-voiced sample meetings. Processing time is sped up.*
 
