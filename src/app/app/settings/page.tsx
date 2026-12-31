@@ -15,7 +15,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-2xl space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-ink">Settings</h1>
+        <h1 className="font-display text-3xl font-normal text-ink">Settings</h1>
         <p className="mt-1 text-sm text-muted">Manage your workspace.</p>
       </div>
 

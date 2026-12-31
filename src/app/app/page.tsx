@@ -23,11 +23,19 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-ink">Meetings</h1>
-        <p className="mt-1 text-sm text-muted">
-          Upload a recording to get a transcript, summary and action items.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-normal text-ink">Meetings</h1>
+          <p className="mt-1 text-sm text-muted">
+            Upload a recording to get a transcript, summary and action items.
+          </p>
+        </div>
+        <Link
+          href="/app/search"
+          className="rounded-full border border-ink/20 px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink/[0.04]"
+        >
+          Search across meetings →
+        </Link>
       </div>
 
       <UploadDropzone />
@@ -42,7 +50,7 @@ export default async function DashboardPage() {
             <Link key={meeting.id} href={`/app/meetings/${meeting.id}`}>
               <Card className="h-full p-5 transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-medium text-ink line-clamp-2">{meeting.title}</h3>
+                  <h3 className="font-display text-lg font-medium text-ink line-clamp-2">{meeting.title}</h3>
                   <StatusBadge status={meeting.status} />
                 </div>
                 <div className="mt-4 flex items-center gap-3 text-xs text-muted">

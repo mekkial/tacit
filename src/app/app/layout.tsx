@@ -18,11 +18,14 @@ export default async function AppLayout({
             <Link href="/app">
               <Logo />
             </Link>
-            <nav className="hidden items-center gap-5 text-sm text-muted sm:flex">
-              <Link href="/app" className="text-ink">
+            <nav className="hidden items-center gap-6 text-sm text-muted sm:flex">
+              <Link href="/app" className="transition-colors hover:text-ink">
                 Meetings
               </Link>
-              <Link href="/app/settings" className="hover:text-ink">
+              <Link href="/app/search" className="transition-colors hover:text-ink">
+                Search
+              </Link>
+              <Link href="/app/settings" className="transition-colors hover:text-ink">
                 Settings
               </Link>
             </nav>

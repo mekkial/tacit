@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { MeetingData } from "@/lib/types";
 import { StatusBadge, TERMINAL_STATUSES } from "@/components/app/status-badge";
 import { Card } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { TranscriptPanel } from "@/components/app/transcript-panel";
 import { SummaryPanel } from "@/components/app/summary-panel";
 import { ActionItemsPanel } from "@/components/app/action-items-panel";
 import { ChatPanel } from "@/components/app/chat-panel";
+import { ExportButtons } from "@/components/app/export-buttons";
 
 const STAGE_COPY: Record<string, string> = {
   pending: "Queued for transcription…",
@@ -22,6 +23,23 @@ export function MeetingView({ initialMeeting }: { initialMeeting: MeetingData })
   const [meeting, setMeeting] = useState(initialMeeting);
   const audioRef = useRef<HTMLAudioElement>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Deep-link from a cross-meeting citation: ?t=<ms> jumps straight to the moment.
+  const deepLinkMs = searchParams.get("t");
+  useEffect(() => {
+    if (!deepLinkMs || meeting.segments.length === 0) return;
+    const ms = Number(deepLinkMs);
+    if (Number.isNaN(ms)) return;
+    const el = audioRef.current;
+    if (!el) return;
+    const seek = () => {
+      el.currentTime = ms / 1000;
+      el.play().catch(() => {});
+    };
+    if (el.readyState >= 1) seek();
+    else el.addEventListener("loadedmetadata", seek, { once: true });
+  }, [deepLinkMs, meeting.segments.length]);
 
   useEffect(() => {
     if (TERMINAL_STATUSES.includes(meeting.status)) return;
@@ -55,7 +73,16 @@ export function MeetingView({ initialMeeting }: { initialMeeting: MeetingData })
             {new Date(meeting.createdAt).toLocaleString()}
           </p>
         </div>
-        <StatusBadge status={meeting.status} />
+        <div className="flex items-center gap-3">
+          {meeting.status === "ready" && (
+            <ExportButtons
+              title={meeting.title}
+              summary={meeting.summary}
+              actionItems={meeting.actionItems}
+            />
+          )}
+          <StatusBadge status={meeting.status} />
+        </div>
       </div>
 
       {meeting.status === "failed" && (

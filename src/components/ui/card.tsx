@@ -18,8 +18,9 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-brand-chip px-3 py-1 text-xs font-medium uppercase tracking-wide text-brand ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-light px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-brand-hover ${className}`}
     >
+      <span className="h-1.5 w-1.5 rounded-full bg-brand" />
       {children}
     </span>
   );

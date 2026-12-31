@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Instrument_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -8,10 +8,12 @@ const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+// Fraunces: an expressive editorial serif — the signature of the redesign.
+// Variable font: omit `weight` so the opsz axis is allowed; all weights ship.
+const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  axes: ["opsz"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -21,9 +23,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cadence — Meeting intelligence for teams who'd rather ask than rewatch",
+  title: "Tacit — the knowledge inside every meeting",
   description:
-    "Cadence turns your recordings into transcripts, summaries and action items — then lets you ask questions across all of them.",
+    "Tacit turns your recordings into transcripts, summaries and action items — then lets you ask questions across every meeting in your workspace.",
 };
 
 export default function RootLayout({
@@ -34,9 +36,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-ink">
+      <body className="min-h-full flex flex-col bg-background text-ink">
         <Providers>{children}</Providers>
       </body>
     </html>
